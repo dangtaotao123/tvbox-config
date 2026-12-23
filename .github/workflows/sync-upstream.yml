@@ -1,0 +1,54 @@
+
+name: Sync upstream config
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout your repository
+        uses: actions/checkout@v4
+
+      - name: Fetch upstream config
+        run: |
+          git remote add upstream https://github.com/Warqiz/tvbox-config.git
+          git fetch upstream main
+
+      - name: Compare and update config
+        id: sync
+        run: |
+          git show upstream/main:marco_config.json > /tmp/upstream-marco_config.json
+
+          if cmp -s marco_config.json /tmp/upstream-marco_config.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No upstream changes."
+          else
+            cp /tmp/upstream-marco_config.json marco_config.json
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Upstream config updated."
+          fi
+
+      - name: Create pull request
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: update/upstream-marco-config
+          delete-branch: true
+          title: "同步原作者最新配置"
+          commit-message: "Update marco_config.json from upstream"
+          body: |
+            本次更新来自原作者 Warqiz。
+            原始仓库：https://github.com/Warqiz/tvbox-config
+
+            请检查配置变化，确认后再合并。
+          add-paths: marco_config.json
