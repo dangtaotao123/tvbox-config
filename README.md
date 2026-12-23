@@ -22,10 +22,12 @@
 
 在 Marco Movie / 影视仓 / TVBox / 映匣 的「设置 → 配置地址」填入下面任一地址：
 
+
 | 类型 | 地址 | 说明 |
 |---|---|---|
-| 主地址 | `https://raw.githubusercontent.com/Warqiz/tvbox-config/main/marco_config.json` | GitHub 官方 raw，最快最新 |
-| 备用 1 | `https://cdn.jsdelivr.net/gh/Warqiz/tvbox-config@main/marco_config.json` | jsDelivr CDN，国内一般更快 |
-| 备用 2 | `https://ghfast.top/https://raw.githubusercontent.com/Warqiz/tvbox-config/main/marco_config.json` | ghfast 加速，前两个不通时用它 |
+| 主地址 | `https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | 你自己的 GitHub 配置地址 |
+| 备用 1 | `https://cdn.jsdelivr.net/gh/dangtaotao123/tvbox-config@main/marco_config.json` | jsDelivr CDN |
+| 备用 2 | `https://ghfast.top/https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | 加速备用地址 |
+
 
 > 填一次即可，之后每周自动更新，无需再改。
