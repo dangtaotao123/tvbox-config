@@ -27,7 +27,6 @@
 |---|---|---|
 | 主地址 | `https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | 你自己的 GitHub 配置地址 |
 | 备用 1 | `https://cdn.jsdelivr.net/gh/dangtaotao123/tvbox-config@main/marco_config.json` | jsDelivr CDN |
-| 备用 2 | `https://ghfast.top/https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | 加速备用地址 |
 
 
 > 填一次即可，之后每周自动更新，无需再改。
