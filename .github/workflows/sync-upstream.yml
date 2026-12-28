@@ -1,54 +1,131 @@
-
 name: Sync upstream config
 
 on:
   schedule:
-    - cron: "0 2 * * *"
-  workflow_dispatch:
+    - cron: "0 2 * * *"   # UTC 02:00 = 北京时间 10:00
+  workflow_dispatch:        # 也可在 Actions 页面手动 Run workflow
 
 permissions:
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-      - name: Checkout your repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Fetch upstream config
-        run: |
-          git remote add upstream https://github.com/Warqiz/tvbox-config.git
-          git fetch upstream main
-
-      - name: Compare and update config
-        id: sync
-        run: |
-          git show upstream/main:marco_config.json > /tmp/upstream-marco_config.json
-
-          if cmp -s marco_config.json /tmp/upstream-marco_config.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No upstream changes."
-          else
-            cp /tmp/upstream-marco_config.json marco_config.json
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Upstream config updated."
-          fi
-
-      - name: Create pull request
-        if: steps.sync.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: update/upstream-marco-config
-          delete-branch: true
-          title: "同步原作者最新配置"
-          commit-message: "Update marco_config.json from upstream"
-          body: |
-            本次更新来自原作者 Warqiz。
-            原始仓库：https://github.com/Warqiz/tvbox-config
+          fetch-depth: 0
 
-            请检查配置变化，确认后再合并。
-          add-paths: marco_config.json
+      - name: 拉取上游配置
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 --max-time 60 \
+            "https://raw.githubusercontent.com/Warqiz/tvbox-config/main/marco_config.json" \
+            -o /tmp/upstream.json
+          echo "已下载 $(wc -c < /tmp/upstream.json) 字节"
+
+      - name: 校验并规范化（坏包直接失败，不覆盖）
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sys
+
+          src = json.load(open('/tmp/upstream.json', encoding='utf-8'))
+          if not isinstance(src, dict):
+              sys.exit('✗ 顶层不是 JSON 对象')
+          sites, lives = src.get('sites'), src.get('lives')
+          if not isinstance(sites, list) or not isinstance(lives, list):
+              sys.exit('✗ sites 或 lives 不是数组')
+
+          # 空的全局字段会让部分 TVBox 分支去请求空地址
+          for key in ('spider', 'wallpaper'):
+              if not src.get(key):
+                  src.pop(key, None)
+
+          def clean(items, required, label):
+              keep, drop = [], []
+              for i, item in enumerate(items):
+                  if not isinstance(item, dict):
+                      drop.append(f'[{label}#{i}] 不是对象')
+                      continue
+                  missing = [f for f in required if not item.get(f)]
+                  if missing:
+                      name = item.get('name') or item.get('key') or '?'
+                      drop.append(f'[{label}#{i}] {name} 缺 {",".join(missing)}')
+                      continue
+                  keep.append(item)
+              for msg in drop:
+                  print('剔除', msg)
+              print(f'{label}: 保留 {len(keep)} 项，剔除 {len(drop)} 项')
+              return keep
+
+          src['sites'] = clean(sites, ('key', 'name', 'api'), 'sites')
+          src['lives'] = clean(lives, ('name', 'url'), 'lives')
+
+          with open('marco_config.json', 'w', encoding='utf-8', newline='\n') as f:
+              json.dump(src, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          print(f"规范化完成：{len(src['sites'])} 个点播源 / {len(src['lives'])} 个直播源")
+          PY
+
+      - name: 重写 README 统计块
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, json, pathlib, re
+
+          data = json.load(open('marco_config.json', encoding='utf-8'))
+          n_sites = len(data.get('sites', []))
+          n_lives = len(data.get('lives', []))
+          size_kb = pathlib.Path('marco_config.json').stat().st_size / 1024
+          now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+
+          block = (
+              '<!-- STATS:START -->\n'
+              f'- 当前片源：**{n_sites}** 个点播源 + **{n_lives}** 个直播源\n'
+              f'- 最近同步：{now:%Y-%m-%d %H:%M} (UTC+8)\n'
+              f'- 配置文件大小：{size_kb:.1f} KB\n'
+              '<!-- STATS:END -->'
+          )
+
+          path = pathlib.Path('README.md')
+          text = path.read_text(encoding='utf-8')
+          new = re.sub(r'<!-- STATS:START -->.*?<!-- STATS:END -->', block, text, flags=re.S)
+          if new == text:
+              print('README 统计无变化')
+          else:
+              path.write_text(new, encoding='utf-8', newline='\n')
+              print('README 统计已更新')
+          PY
+
+      - name: 提交并推送 main
+        run: |
+          set -euo pipefail
+          if git diff --quiet --exit-code; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add marco_config.json README.md
+          git commit -m "chore: 同步上游配置并更新统计"
+          git push origin HEAD:main
+
+# ── 如果更想「先看 PR 再合并」，把上面的「提交并推送 main」换成下面这段，并恢复
+#    permissions 里的 pull-requests: write ──────────────────────────────
+#      - name: 创建 PR
+#        uses: peter-evans/create-pull-request@v7
+#        with:
+#          branch: update/upstream-marco-config
+#          delete-branch: true
+#          title: "同步上游配置"
+#          add-paths: |
+#            marco_config.json
+#            README.md
