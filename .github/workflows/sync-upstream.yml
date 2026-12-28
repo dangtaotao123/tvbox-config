@@ -127,11 +127,8 @@ jobs:
           if pathlib.Path('/tmp/rejects.txt').exists():
               rejects = [ln for ln in pathlib.Path('/tmp/rejects.txt').read_text(encoding='utf-8').splitlines() if ln.strip()]
 
-          if rejects:
-              detail = '；'.join(rejects[:3]) + ('…' if len(rejects) > 3 else '')
-              reject_line = f'- 自动剔除：**{len(rejects)}** 项可疑源（{detail}）'
-          else:
-              reject_line = '- 自动剔除：**0** 项（本次无裸 IP / 非法地址源）'
+          # README 只写数量；被剔的是哪些，详细清单打印在 Actions 日志里
+          reject_line = f'- 自动剔除：**{len(rejects)}** 项可疑源'
 
           block = (
               '<!-- STATS:START -->\n'
