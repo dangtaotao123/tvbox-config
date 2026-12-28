@@ -15,9 +15,9 @@
 
 | 用途 | 地址 | 说明 |
 | --- | --- | --- |
-| 主地址 | `https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | 无缓存、始终最新；**国内网络通常直接打不开，需要代理** |
-| 备用 1 | `https://cdn.jsdelivr.net/gh/dangtaotao123/tvbox-config@main/marco_config.json` | jsDelivr 有缓存（约 12 小时），更新会滞后；国内也不稳定 |
-| 备用 2 | `https://tvbox.你的域名/marco_config.json` | 自建反代（Cloudflare Worker），见文末「自建反代」 |
+| 主用 | `https://cdn.jsdelivr.net/gh/dangtaotao123/tvbox-config@main/marco_config.json` | jsDelivr 全球 CDN |
+| 备用 1 | `https://raw.githubusercontent.com/dangtaotao123/tvbox-config/main/marco_config.json` | GitHub 源（国内可能需代理） |
+| 备用 2 | `https://fastly.jsdelivr.net/gh/dangtaotao123/tvbox-config@main/marco_config.json` | jsDelivr 备用节点 |
 
 > 地址填一次即可。之后由 Actions 自动更新配置，不需要你再改。
 
