@@ -36,6 +36,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json, sys
+          from urllib.parse import urlsplit
 
           src = json.load(open('/tmp/upstream.json', encoding='utf-8'))
           if not isinstance(src, dict):
@@ -49,7 +50,20 @@ jobs:
               if not src.get(key):
                   src.pop(key, None)
 
-          def clean(items, required, label):
+          rejects = []   # 每行一条剔除记录，供下一步写进 README 统计
+
+          def is_bare_ip(host):
+              """主机名是纯 IPv4/IPv6 字面量 -> 视为裸 IP 源（无法 HTTPS、随 IP 变动失效）"""
+              if not host:
+                  return False
+              if host.startswith('['):
+                  return True
+              parts = host.split('.')
+              if len(parts) == 4 and all(p.isdigit() for p in parts):
+                  return all(0 <= int(p) <= 255 for p in parts)
+              return False
+
+          def clean(items, required, url_field, label):
               keep, drop = [], []
               for i, item in enumerate(items):
                   if not isinstance(item, dict):
@@ -60,19 +74,41 @@ jobs:
                       name = item.get('name') or item.get('key') or '?'
                       drop.append(f'[{label}#{i}] {name} 缺 {",".join(missing)}')
                       continue
+
+                  url = str(item.get(url_field) or '')
+                  parts = urlsplit(url)
+                  if parts.scheme not in ('http', 'https') or not parts.hostname:
+                      name = item.get('name') or item.get('key') or '?'
+                      drop.append(f'[{label}#{i}] {name} 地址不合法：{url[:60]}')
+                      rejects.append(f'{label} {name} 地址不合法')
+                      continue
+
+                  if is_bare_ip(parts.hostname):
+                      name = item.get('name') or item.get('key') or '?'
+                      drop.append(f'[{label}#{i}] {name} 无域名裸 IP：{url[:60]}')
+                      rejects.append(f'{label} {name} 无域名裸 IP')
+                      continue
+
+                  if parts.scheme != 'https':
+                      name = item.get('name') or item.get('key') or '?'
+                      print(f'提示 [{label}] {name} 非 https（保留）：{url[:60]}')
+
                   keep.append(item)
               for msg in drop:
                   print('剔除', msg)
               print(f'{label}: 保留 {len(keep)} 项，剔除 {len(drop)} 项')
               return keep
 
-          src['sites'] = clean(sites, ('key', 'name', 'api'), 'sites')
-          src['lives'] = clean(lives, ('name', 'url'), 'lives')
+          src['sites'] = clean(sites, ('key', 'name', 'api'), 'api', 'sites')
+          src['lives'] = clean(lives, ('name', 'url'), 'url', 'lives')
 
           with open('marco_config.json', 'w', encoding='utf-8', newline='\n') as f:
               json.dump(src, f, ensure_ascii=False, indent=2)
               f.write('\n')
-          print(f"规范化完成：{len(src['sites'])} 个点播源 / {len(src['lives'])} 个直播源")
+
+          with open('/tmp/rejects.txt', 'w', encoding='utf-8') as f:
+              f.write('\n'.join(rejects))
+          print(f"规范化完成：{len(src['sites'])} 个点播源 / {len(src['lives'])} 个直播源，剔除 {len(rejects)} 项")
           PY
 
       - name: 重写 README 统计块
@@ -87,9 +123,20 @@ jobs:
           size_kb = pathlib.Path('marco_config.json').stat().st_size / 1024
           now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
 
+          rejects = []
+          if pathlib.Path('/tmp/rejects.txt').exists():
+              rejects = [ln for ln in pathlib.Path('/tmp/rejects.txt').read_text(encoding='utf-8').splitlines() if ln.strip()]
+
+          if rejects:
+              detail = '；'.join(rejects[:3]) + ('…' if len(rejects) > 3 else '')
+              reject_line = f'- 自动剔除：**{len(rejects)}** 项可疑源（{detail}）'
+          else:
+              reject_line = '- 自动剔除：**0** 项（本次无裸 IP / 非法地址源）'
+
           block = (
               '<!-- STATS:START -->\n'
               f'- 当前片源：**{n_sites}** 个点播源 + **{n_lives}** 个直播源\n'
+              f'{reject_line}\n'
               f'- 最近同步：{now:%Y-%m-%d %H:%M} (UTC+8)\n'
               f'- 配置文件大小：{size_kb:.1f} KB\n'
               '<!-- STATS:END -->'
@@ -129,3 +176,4 @@ jobs:
 #          add-paths: |
 #            marco_config.json
 #            README.md
+#
