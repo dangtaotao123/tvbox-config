@@ -101,24 +101,6 @@
     },
     {
       "key": "s12",
-      "name": "魔都资源",
-      "type": 1,
-      "api": "https://www.mdzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "s13",
-      "name": "360点播",
-      "type": 1,
-      "api": "https://360zy.com/api.php/provide/vod?ac=detail&at=json",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "s14",
       "name": "虎牙资源",
       "type": 1,
       "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8?ac=detail&at=json",
@@ -127,7 +109,7 @@
       "filterable": 1
     },
     {
-      "key": "s15",
+      "key": "s13",
       "name": "百度资源",
       "type": 1,
       "api": "https://api.apibdzy.com/api.php/provide/vod?ac=detail&at=json",
@@ -136,7 +118,7 @@
       "filterable": 1
     },
     {
-      "key": "s16",
+      "key": "s14",
       "name": "api",
       "type": 1,
       "api": "https://api.niuniuzy.me/api.php/provide/vod/",
@@ -145,7 +127,7 @@
       "filterable": 1
     },
     {
-      "key": "s17",
+      "key": "s15",
       "name": "yayazy2",
       "type": 1,
       "api": "https://yayazy2.com/api.php/provide/vod/",
@@ -154,16 +136,7 @@
       "filterable": 1
     },
     {
-      "key": "s18",
-      "name": "zuida",
-      "type": 1,
-      "api": "https://zuida.xyz/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "s19",
+      "key": "s16",
       "name": "❤ckzy",
       "type": 1,
       "api": "https://ckzy.me/api.php/provide/vod/",
@@ -172,16 +145,7 @@
       "filterable": 1
     },
     {
-      "key": "s20",
-      "name": "非凡资源",
-      "type": 1,
-      "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8/at/json/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "s21",
+      "key": "s17",
       "name": "采集",
       "type": 1,
       "api": "https://api.wsyzy.net/api.php/provide/vod",
@@ -190,7 +154,7 @@
       "filterable": 1
     },
     {
-      "key": "s22",
+      "key": "s18",
       "name": "闪电资源┃刺桐",
       "type": 1,
       "api": "http://sdzyapi.com/api.php/provide/vod/",
@@ -199,7 +163,25 @@
       "filterable": 1
     },
     {
-      "key": "s23",
+      "key": "s19",
+      "name": "爱奇艺资源┃刺桐",
+      "type": 1,
+      "api": "https://iqiyizyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "s20",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "s21",
       "name": "暴风 | 采集",
       "type": 1,
       "api": "https://apibfzy.com/api.php/provide/vod/",
@@ -208,7 +190,34 @@
       "filterable": 1
     },
     {
+      "key": "s22",
+      "name": "zuida",
+      "type": 1,
+      "api": "https://zuida.xyz/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "s23",
+      "name": "360点播",
+      "type": 1,
+      "api": "https://360zy.com/api.php/provide/vod?ac=detail&at=json",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "s24",
+      "name": "非凡资源",
+      "type": 1,
+      "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8/at/json/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "s25",
       "name": "红牛资源",
       "type": 1,
       "api": "https://www.hongniuzy2.com/api.php/provide/vod?ac=detail&at=json",
@@ -217,7 +226,7 @@
       "filterable": 1
     },
     {
-      "key": "s25",
+      "key": "s26",
       "name": "金鹰 | 采集",
       "type": 1,
       "api": "https://jyzyapi.com/api.php/provide/vod/",
@@ -226,7 +235,7 @@
       "filterable": 1
     },
     {
-      "key": "s26",
+      "key": "s27",
       "name": "光速资源",
       "type": 1,
       "api": "https://api.guangsuapi.com/api.php/provide/vod?ac=detail&at=json",
@@ -235,19 +244,10 @@
       "filterable": 1
     },
     {
-      "key": "s27",
+      "key": "s28",
       "name": "hhzyapi",
       "type": 1,
       "api": "https://hhzyapi.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "s28",
-      "name": "🍀┃天堂┃资源",
-      "type": 1,
-      "api": "https://api.dyttcj.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -290,9 +290,18 @@
     },
     {
       "key": "s33",
-      "name": "建安资源",
+      "name": "🍀┃天堂┃资源",
       "type": 1,
-      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+      "api": "https://api.dyttcj.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "s34",
+      "name": "建安资源┃刺桐",
+      "type": 1,
+      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
